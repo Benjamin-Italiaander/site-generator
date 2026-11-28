@@ -15,8 +15,11 @@
 #       - README.md / en.md / nl.md become _index.md (the folder page)
 #       - every folder without a README gets a generated _index.md
 #       - front matter is added/repaired (title, '...' closer, dates, drafts)
-#       - old URLs keep working (aliases), "read this in Dutch" lines and the
-#         generated index tables are left out (the site has its own)
+#       - old URLs keep working (aliases); "read this in Dutch" lines are left
+#         out (the site has a language switch)
+#   * The overview indexes (recipes by dish, reminders by topic, quotes, Linux)
+#     are regenerated on every run by the notes' own scripts (GENERATORS below),
+#     on a copy of My_Notes, so the site is always up to date
 #   * Every other file (images, pdf, mp4, html, ...) -> static_notes/<same path>
 #       so it is served at /<same path>. The render hooks in
 #       layouts/_markup/ rewrite relative image/link paths to those URLs.
@@ -58,6 +61,35 @@ trap 'rm -rf "$STAGE"' EXIT
 CONTENT="$STAGE/content"
 STATIC="$STAGE/static_notes"
 mkdir -p "$CONTENT" "$STATIC"
+
+# --- Indexes: run the notes' generator scripts on a copy ----------------------
+# The overview pages (recipes by dish, reminders by topic, quotes, Linux) are
+# generated from the notes' front matter. The scripts run on a copy of
+# My_Notes, so the site always has fresh indexes, also when they were not run
+# by hand; you get a warning when the copy in My_Notes is out of date.
+GENERATORS=(
+    "slices_of_life/culinary_notes_by_benjamin/recipes.sh"
+    "slices_of_life/quotes_for_life/quotes.sh"
+    "slices_of_life/reminders/reminders.sh"
+    "make_index.py Linux"
+)
+mkdir -p "$STAGE/notes"
+rsync -a --exclude .git "$NOTES/" "$STAGE/notes/"
+for g in "${GENERATORS[@]}"; do
+    read -r -a cmd <<< "$g"
+    if [ -x "$STAGE/notes/${cmd[0]}" ]; then
+        "$STAGE/notes/${cmd[0]}" "${cmd[@]:1}" >/dev/null
+    else
+        echo "⚠️  generator ${cmd[0]} not found in the notes" >&2
+    fi
+done
+stale="$(diff -rq -x .git "$NOTES" "$STAGE/notes" 2>/dev/null | awk '{ print $2 }' | sed "s|^$NOTES/||" || true)"
+if [ -n "$stale" ]; then
+    echo "⚠️  Generated indexes in $NOTES are out of date (the site uses fresh ones)."
+    echo "   Run the generator scripts there and commit, so GitHub shows them too:"
+    printf '%s\n' "$stale" | sed 's/^/     /'
+fi
+NOTES="$STAGE/notes"
 
 # Turn "my_dir-name" into "My Dir Name"
 # (known abbreviations stay upper-case: Cli -> CLI, Ssh -> SSH, ...)
@@ -154,8 +186,8 @@ AWK
 #     sourceFile (its file name without .md, used for old URLs),
 #     sortKey for folder pages (folders are listed in folder-name order),
 #     an alias for its old URL and, for a copy, fallbackLang
-#   - left out: generated index blocks (<!-- xyz-index:start --> ... end) and
-#     lines that only link to the other language ("*🇳🇱 [Lees ...](x_nl.md)*")
+#   - left out: lines that only link to the other language
+#     ("*🇳🇱 [Lees deze pagina in het Nederlands](x_nl.md)*")
 #   - a copy of a note in the other language starts with a notice
 read -r -d '' AWK_LANG <<'AWK' || true
 NR == 1 && $0 == "---" { fm = 1; print; next }
@@ -176,9 +208,6 @@ fm && /^aliases:/ {
     print; next
 }
 fm { print; next }
-/^<!-- [a-z-]+-index:start -->[ \t]*$/ { skip = 1; next }
-/^<!-- [a-z-]+-index:end -->[ \t]*$/   { skip = 0; next }
-skip { next }
 /^\*(🇬🇧|🇳🇱) \[[^]]*\]\([^)]*\)\*[ \t]*$/ { next }
 { print }
 AWK
