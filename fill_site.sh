@@ -306,6 +306,13 @@ fm_get() {
     awk -v k="$2" 'NR == 1 { next } $0 == "---" { exit }
         index($0, k ":") == 1 { v = substr($0, length(k) + 2); sub(/^[ \t]+/, "", v); print v; exit }' "$1"
 }
+fm_set() {  # FILE KEY YAML-VALUE  (replace or add a front matter key)
+    awk -v k="$2" -v v="$3" '
+        NR == 1 { print; next }
+        !done && $0 == "---" { if (!set) print k ": " v; print; done = 1; next }
+        !done && index($0, k ":") == 1 { print k ": " v; set = 1; next }
+        { print }' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+}
 fm_body() { awk 'NR == 1 { next } !d && $0 == "---" { d = 1; next } d' "$1"; }
 fm_with() {  # FILE ALIAS LINKTITLE [SOURCEPATH [ALIASES]]: front matter of FILE + alias/collapsed/linkTitle
     awk -v alias="$2" -v lt="$3" -v extra="${4:-}" -v more="${5:-}" '
@@ -343,6 +350,7 @@ while IFS= read -r -d '' d; do
         { fm_with "$idx" "$alias" "$lt" "$(fm_get "$note" sourcePath | tr -d '"')" "$more"; fm_body "$idx"; printf '\n\n---\n\n'; fm_body "$note"; } > "$idx.new"
     fi
     mv "$idx.new" "$idx"; rm "$note"
+    k="$(basename "$d")"; fm_set "$idx" sortKey "\"${k,,}\""   # folder lists sort by folder name
     n_collapsed=$((n_collapsed + 1))
 done < <(find "$CONTENT" -depth -type d -print0)
 echo "Merged $n_collapsed single-note folders into their folder page"
@@ -353,13 +361,6 @@ echo "Merged $n_collapsed single-note folders into their folder page"
 # images/links resolve from its original folder (sourceDir), and other notes
 # linking to it are still found (sourcePath). A parent folder with its own
 # README text is left alone.
-fm_set() {  # FILE KEY YAML-VALUE  (replace or add a front matter key)
-    awk -v k="$2" -v v="$3" '
-        NR == 1 { print; next }
-        !done && $0 == "---" { if (!set) print k ": " v; print; done = 1; next }
-        !done && index($0, k ":") == 1 { print k ": " v; set = 1; next }
-        { print }' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
-}
 n_lifted=0
 while IFS= read -r -d '' p; do
     [ -d "$p" ] && [ "$p" != "$CONTENT" ] || continue
