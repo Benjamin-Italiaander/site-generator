@@ -6,10 +6,17 @@
 #   ./fill_site.sh --pull          git pull the notes first
 #
 # What it does:
-#   * Markdown (.md / .MD)  -> content/<same path>.md
-#       - README.md becomes _index.md (the section page for that folder)
+#   * Markdown (.md / .MD)  -> content/en/<path>.md and content/nl/<path>.md
+#       - the site has an English and a Dutch half (Dutch under /nl/);
+#         lang_plan.py decides which file goes where: a note and its
+#         translation (X.md + X_nl.md, en.md + nl.md, README.md + nl.md, ...)
+#         get the same path in both halves, so Hugo links them
+#       - a note without a translation is shown in both halves, with a notice
+#       - README.md / en.md / nl.md become _index.md (the folder page)
 #       - every folder without a README gets a generated _index.md
 #       - front matter is added/repaired (title, '...' closer, dates, drafts)
+#       - old URLs keep working (aliases), "read this in Dutch" lines and the
+#         generated index tables are left out (the site has its own)
 #   * Every other file (images, pdf, mp4, html, ...) -> static_notes/<same path>
 #       so it is served at /<same path>. The render hooks in
 #       layouts/_markup/ rewrite relative image/link paths to those URLs.
@@ -142,27 +149,99 @@ END {
 }
 AWK
 
-n_pages=0
-while IFS= read -r -d '' src; do
-    rel="${src#"$NOTES/"}"
-    dir="$(dirname "$rel")"
-    base="$(basename "$rel")"
-    stem="${base%.*}"
+# Second pass: language specific changes to a note
+#   - front matter gets sourcePath (where the note lives in My_Notes),
+#     sourceFile (its file name without .md, used for old URLs),
+#     sortKey for folder pages (folders are listed in folder-name order),
+#     an alias for its old URL and, for a copy, fallbackLang
+#   - left out: generated index blocks (<!-- xyz-index:start --> ... end) and
+#     lines that only link to the other language ("*🇳🇱 [Lees ...](x_nl.md)*")
+#   - a copy of a note in the other language starts with a notice
+read -r -d '' AWK_LANG <<'AWK' || true
+NR == 1 && $0 == "---" { fm = 1; print; next }
+fm && $0 == "---" {
+    printf "sourcePath: \"%s\"\n", sp
+    printf "sourceFile: \"%s\"\n", sf
+    if (sortkey != "") printf "sortKey: \"%s\"\n", sortkey
+    if (alias != "" && !hasalias) printf "aliases: [\"%s\"]\n", alias
+    if (fallback != "") printf "fallbackLang: \"%s\"\n", fallback
+    print; fm = 0
+    if (notice != "") printf "\n> %s\n", notice
+    next
+}
+fm && /^(sourcePath|sourceFile|sortKey):/ { next }
+fm && /^aliases:/ {
+    hasalias = 1
+    if (alias != "") { sub(/\][ \t]*$/, ""); $0 = $0 ", \"" alias "\"]" }
+    print; next
+}
+fm { print; next }
+/^<!-- [a-z-]+-index:start -->[ \t]*$/ { skip = 1; next }
+/^<!-- [a-z-]+-index:end -->[ \t]*$/   { skip = 0; next }
+skip { next }
+/^\*(🇬🇧|🇳🇱) \[[^]]*\]\([^)]*\)\*[ \t]*$/ { next }
+{ print }
+AWK
 
-    if [ "$base" = "README.md" ] || [ "$base" = "readme.md" ]; then
-        dest="$CONTENT/$dir/_index.md"
+# URL of a content path (content-relative, .md): dir/_index.md -> /dir/
+page_url() {
+    local r="${1%.md}"
+    case "$r" in _index) r="" ;; */_index) r="${r%/_index}" ;; esac
+    r="/$r/"; r="${r//\/\//\/}"; printf '%s' "${r// /-}"
+}
+
+PLAN="$STAGE/plan.tsv"
+./lang_plan.py "$NOTES" > "$PLAN"
+n_pages=0
+while IFS=$'\t' read -r rel lang dest fallback role; do
+    [ "$fallback" = "-" ] && fallback=""
+    src="$NOTES/$rel"
+    dir="$(dirname "$dest")"
+    if [ "$(basename "$dest")" = "_index.md" ]; then
         if [ "$dir" = "." ]; then deftitle="Home"; else deftitle="$(pretty "$(basename "$dir")")"; fi
     else
-        dest="$CONTENT/$dir/$stem.md"          # also turns .MD into .md
-        deftitle="$(pretty "$stem")"
+        deftitle="$(pretty "$(basename "${dest%.md}")")"
     fi
-    dest="${dest/\/.\//\/}"
-    mkdir -p "$(dirname "$dest")"
+    # a folder README is listed under the folder name; a folder that holds one
+    # note in two languages (recipes, quotes, ...) under that note's own title
     linktitle=""
-    [ "$(basename "$dest")" = "_index.md" ] && [ "$dir" != "." ] && linktitle="$deftitle"
-    awk -v deftitle="$deftitle" -v linktitle="$linktitle" "$AWK_FM" "$src" > "$dest"
+    [ "$(basename "$dest")" = "_index.md" ] && [ "$dir" != "." ] && [ "$role" = "readme" ] && linktitle="$deftitle"
+
+    # where the note lives in My_Notes, and its URL before the site had two languages
+    srcdir="$(dirname "$rel")"; srcbase="$(basename "$rel")"
+    case "${srcbase,,}" in
+        readme.md) sp="/$srcdir"; old="$srcdir/_index.md" ;;
+        *)         sp="/$srcdir/${srcbase%.*}"; old="$srcdir/${srcbase%.*}.md" ;;
+    esac
+    sp="${sp/#\/./}"; sp="${sp:-/}"; old="${old#./}"
+    alias=""
+    if [ -z "$fallback" ]; then
+        o="$(page_url "$old")"; n="$(page_url "$dest")"
+        [ "$lang" = "en" ] || n="/$lang$n"
+        [ "$o" = "$n" ] || alias="$o"
+    fi
+    notice=""
+    case "$lang:$fallback" in
+        en:nl) notice="🇳🇱 *This page is only available in Dutch.*" ;;
+        nl:en) notice="🇬🇧 *Deze pagina is alleen in het Engels beschikbaar.*" ;;
+    esac
+
+    sortkey=""
+    [ "$(basename "$dest")" = "_index.md" ] && [ "$dir" != "." ] && sortkey="$(basename "$dir")" && sortkey="${sortkey,,}"
+    out="$CONTENT/$lang/$dest"
+    mkdir -p "$(dirname "$out")"
+    awk -v deftitle="$deftitle" -v linktitle="$linktitle" "$AWK_FM" "$src" \
+        | awk -v sp="$sp" -v sf="${srcbase%.*}" -v sortkey="$sortkey" -v alias="$alias" -v fallback="$fallback" -v notice="$notice" "$AWK_LANG" > "$out"
     n_pages=$((n_pages + 1))
-done < <(find_notes -iname '*.md')
+done < "$PLAN"
+
+# --- Folder pages, merging and lifting: done for each language half ----------
+ALL_CONTENT="$CONTENT"
+for LANG in en nl; do
+CONTENT="$ALL_CONTENT/$LANG"
+# Hugo does not put /nl/ in front of aliases, so the Dutch half does it itself
+URLPREFIX=""; [ "$LANG" = "en" ] || URLPREFIX="/$LANG"
+mkdir -p "$CONTENT"
 
 # --- Section pages for folders without a README -------------------------------
 # (Hugo only treats a folder as a browsable section when it has _index.md)
@@ -170,7 +249,8 @@ while IFS= read -r -d '' d; do
     [ -e "$d/_index.md" ] && continue
     # only folders that (somewhere below) contain markdown
     [ -n "$(find "$d" -name '*.md' -print -quit)" ] || continue
-    printf -- '---\ntitle: "%s"\ngenerated: true\n---\n' "$(pretty "$(basename "$d")")" > "$d/_index.md"
+    k="$(basename "$d")"
+    printf -- '---\ntitle: "%s"\nsortKey: "%s"\ngenerated: true\n---\n' "$(pretty "$k")" "${k,,}" > "$d/_index.md"
 done < <(find "$CONTENT" -type d -print0)
 [ -e "$CONTENT/_index.md" ] || printf -- '---\ntitle: "Home"\n---\n' > "$CONTENT/_index.md"
 
@@ -179,19 +259,27 @@ done < <(find "$CONTENT" -type d -print0)
 #   * no README:   the note becomes the folder page
 #   * with README: the README text comes first, the note follows below it
 # The note's old URL keeps working (Hugo alias = redirect to the folder).
+# (Both language halves have the same folders, so they are merged the same way.)
+fm_get() {
+    awk -v k="$2" 'NR == 1 { next } $0 == "---" { exit }
+        index($0, k ":") == 1 { v = substr($0, length(k) + 2); sub(/^[ \t]+/, "", v); print v; exit }' "$1"
+}
 fm_body() { awk 'NR == 1 { next } !d && $0 == "---" { d = 1; next } d' "$1"; }
-fm_with() {  # FILE ALIAS LINKTITLE: front matter of FILE + alias/collapsed/linkTitle
-    awk -v alias="$2" -v lt="$3" '
+fm_with() {  # FILE ALIAS LINKTITLE [SOURCEPATH [ALIASES]]: front matter of FILE + alias/collapsed/linkTitle
+    awk -v alias="$2" -v lt="$3" -v extra="${4:-}" -v more="${5:-}" '
         NR == 1 { print; next }
         !done && $0 == "---" {
             if (!haslt) printf "linkTitle: \"%s\"\n", lt
+            if (more != "") alias = alias "\", " more; sub(/"$/, "", alias)   # more = "a", "b" (from the merged note)
             if (old != "") { sub(/\][ \t]*$/, "", old); printf "aliases: %s, \"%s\"]\n", old, alias }
             else printf "aliases: [\"%s\"]\n", alias
             printf "collapsed: true\n"
-            sp = alias; sub(/\/$/, "", sp); printf "sourcePath: \"%s\"\n", sp
+            if (!hassp) { sp = alias; sub(/\/$/, "", sp); printf "sourcePath: \"%s\"\n", sp }
+            if (extra != "") printf "sourcePaths: [\"%s\"]\n", extra   # the merged note
             print; done = 1; next
         }
         !done && /^linkTitle:/ { haslt = 1 }
+        !done && /^sourcePath:/ { hassp = 1 }
         !done && /^aliases:/ { old = $0; sub(/^aliases:[ \t]*/, "", old); next }
         !done && /^generated:/ { next }
         !done { print }
@@ -202,25 +290,15 @@ while IFS= read -r -d '' d; do
     [ "$d" = "$CONTENT" ] && continue
     [ -z "$(find "$d" -mindepth 2 -name '*.md' -print -quit)" ] || continue   # has subfolders
     mapfile -d '' notes < <(find "$d" -maxdepth 1 -type f -name '*.md' ! -name '_index.md' -print0)
-    if grep -q '^generated: true$' "$d/_index.md"; then
-        # no README: AI translations don't count, so a note + its translation
-        # still counts as a single note (the translation stays a page of its own)
-        originals=()
-        for n in "${notes[@]}"; do
-            grep -q '^translated_by_ai: true' "$n" || originals+=("$n")
-        done
-        notes=("${originals[@]}")
-    elif [ "${#notes[@]}" -eq 1 ] && grep -q '^translated_by_ai: true' "${notes[0]}"; then
-        continue   # README + only its translation: keep the translation as its own page
-    fi
     [ "${#notes[@]}" -eq 1 ] || continue
     note="${notes[0]}"; idx="$d/_index.md"
-    rel="${note#"$CONTENT/"}"; alias="/${rel%.md}/"; alias="${alias// /-}"
+    rel="${note#"$CONTENT/"}"; alias="$URLPREFIX/${rel%.md}/"; alias="${alias// /-}"
     lt="$(pretty "$(basename "$d")")"
     if grep -q '^generated: true$' "$idx"; then
         { fm_with "$note" "$alias" "$lt"; fm_body "$note"; } > "$idx.new"
     else
-        { fm_with "$idx" "$alias" "$lt"; fm_body "$idx"; printf '\n\n---\n\n'; fm_body "$note"; } > "$idx.new"
+        more="$(fm_get "$note" aliases | sed 's/^\[//; s/\][[:space:]]*$//')"   # the note's old URLs
+        { fm_with "$idx" "$alias" "$lt" "$(fm_get "$note" sourcePath | tr -d '"')" "$more"; fm_body "$idx"; printf '\n\n---\n\n'; fm_body "$note"; } > "$idx.new"
     fi
     mv "$idx.new" "$idx"; rm "$note"
     n_collapsed=$((n_collapsed + 1))
@@ -233,21 +311,12 @@ echo "Merged $n_collapsed single-note folders into their folder page"
 # images/links resolve from its original folder (sourceDir), and other notes
 # linking to it are still found (sourcePath). A parent folder with its own
 # README text is left alone.
-fm_get() {
-    awk -v k="$2" 'NR == 1 { next } $0 == "---" { exit }
-        index($0, k ":") == 1 { v = substr($0, length(k) + 2); sub(/^[ \t]+/, "", v); print v; exit }' "$1"
-}
 fm_set() {  # FILE KEY YAML-VALUE  (replace or add a front matter key)
     awk -v k="$2" -v v="$3" '
         NR == 1 { print; next }
         !done && $0 == "---" { if (!set) print k ": " v; print; done = 1; next }
         !done && index($0, k ":") == 1 { print k ": " v; set = 1; next }
         { print }' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
-}
-page_url() {  # content-relative .md path -> site URL
-    local r="${1%.md}"
-    case "$r" in _index) r="" ;; */_index) r="${r%/_index}" ;; esac
-    r="/$r/"; r="${r//\/\//\/}"; printf '%s' "${r// /-}"
 }
 n_lifted=0
 while IFS= read -r -d '' p; do
@@ -264,11 +333,20 @@ while IFS= read -r -d '' p; do
             case "$rel" in */_index.md) sp="/$(dirname "$rel")" ;; *) sp="/${rel%.md}" ;; esac
             fm_set "$f" sourcePath "\"$sp\""
         fi
+        new="\"$URLPREFIX$(page_url "$rel")\""
+        # the old site lifted translations too, under their own file name
+        # (x_nl.md -> /parent/x_nl/, en.md -> /parent/en/): keep those URLs
+        sf="$(fm_get "$f" sourceFile | tr -d '"')"; stem="$(basename "${rel%.md}")"
+        if [ -n "$sf" ] && [ "${sf,,}" != "readme" ] && [ "$sf" != "$stem" ]; then
+            nrel="${p#"$CONTENT/"}/${f#"$c/"}"
+            o="/$(dirname "$nrel")/$sf/"; new="$new, \"${o// /-}\""
+        fi
         cur="$(fm_get "$f" aliases)"
-        if [ -z "$cur" ]; then fm_set "$f" aliases "[\"$(page_url "$rel")\"]"
-        else fm_set "$f" aliases "${cur%]}, \"$(page_url "$rel")\"]"; fi
+        if [ -z "$cur" ]; then fm_set "$f" aliases "[$new]"
+        else fm_set "$f" aliases "${cur%]}, $new]"; fi
     done < <(find "$c" -name '*.md' -print0)
     fm_set "$c/_index.md" linkTitle "\"$(pretty "$(basename "$p")")\""
+    k="$(basename "$p")"; fm_set "$c/_index.md" sortKey "\"${k,,}\""
     mv "$c/_index.md" "$p/_index.md"
     find "$c" -mindepth 1 -maxdepth 1 -exec mv -t "$p" {} +
     rmdir "$c"
@@ -276,10 +354,15 @@ while IFS= read -r -d '' p; do
 done < <(find "$CONTENT" -depth -type d -print0)
 echo "Lifted $n_lifted single-subfolder folders into their parent"
 
-# --- Site index page (gen_site_index.sh writes into ./content) ----------------
+# --- Site index page ---------------------------------------------------------
 if [ -x ./gen_site_index.sh ]; then
-    ( cd "$STAGE" && "$OLDPWD/gen_site_index.sh" >/dev/null )
+    ./gen_site_index.sh "$CONTENT" "$LANG" >/dev/null
 fi
+done   # for LANG
+CONTENT="$ALL_CONTENT"
+
+# --- Redirects (aliases) must not clash between the two halves -------------
+./fix_aliases.py "$CONTENT"
 
 # --- Sync staging -> real folders (only changed files are touched) ------------
 mkdir -p "$FINAL_CONTENT" "$FINAL_STATIC"

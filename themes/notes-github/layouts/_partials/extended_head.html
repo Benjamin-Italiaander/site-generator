@@ -3,13 +3,24 @@
 {{- $desc := "" }}
 {{- if .IsHome }}{{ $desc = site.Params.description }}
 {{- else }}{{ $desc = .Description | default (.Summary | plainify) }}{{ end }}
-{{- $desc = $desc | plainify | htmlUnescape | truncate 300 }}
+{{- $desc = $desc | plainify | htmlUnescape | truncate 300 | htmlUnescape }}
 {{- $title := cond .IsHome site.Title (printf "%s - %s" .Title site.Title) }}
 {{- $image := (.Params.cover | default site.Params.avatar) | absURL }}
+{{- /* a note: a page, or a folder page that only shows one note (no subfolders, no notes) */ -}}
+{{- $isNote := or .IsPage (and (not .IsHome) (eq .Kind "section") (not .Sections) (not .RegularPages)) }}
+{{- $locales := dict "en" "en_GB" "nl" "nl_NL" }}
 <meta name="description" content="{{ $desc }}" />
 <meta name="keywords" content='{{ with .Params.keywords }}{{ delimit . ", " }}{{ else }}{{ site.Params.keywords }}{{ end }}' />
 <meta name="author" content="{{ site.Params.author }}" />
 <link rel="canonical" href="{{ .Permalink }}" />
+{{- /* the same page in the other language, and where the search index is */ -}}
+{{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}" />
+{{- if eq .Lang "en" }}
+<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}" />
+{{- end }}
+{{- end }}
+<meta name="search-index" content="{{ "index.json" | relLangURL }}" />
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary" />
@@ -18,15 +29,32 @@
 <meta name="twitter:image" content="{{ $image }}" />
 
 <!-- Open Graph -->
-<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
+<meta property="og:type" content="{{ if $isNote }}article{{ else }}website{{ end }}" />
+<meta property="og:locale" content="{{ index $locales .Lang | default .Lang }}" />
+{{- range .Translations }}
+<meta property="og:locale:alternate" content="{{ index $locales .Lang | default .Lang }}" />
+{{- end }}
 <meta property="og:title" content="{{ $title }}" />
 <meta property="og:description" content="{{ $desc }}" />
 <meta property="og:url" content="{{ .Permalink }}" />
 <meta property="og:site_name" content="{{ site.Title }}" />
 <meta property="og:image" content="{{ $image }}" />
-{{- if not .Date.IsZero }}
+{{- if and $isNote (not .Date.IsZero) }}
 <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}" />
 {{- end }}
+
+<!-- Structured data (schema.org) -->
+{{- $author := dict "@type" "Person" "name" site.Params.author "url" site.Home.Permalink }}
+{{- $ld := dict "@context" "https://schema.org" "inLanguage" .Lang "url" .Permalink "description" $desc }}
+{{- if .IsHome }}
+{{- $ld = merge $ld (dict "@type" "WebSite" "name" site.Title "author" $author) }}
+{{- else if $isNote }}
+{{- $ld = merge $ld (dict "@type" "Article" "headline" (.Title | truncate 110) "author" $author "mainEntityOfPage" .Permalink "image" $image) }}
+{{- if not .Date.IsZero }}{{ $ld = merge $ld (dict "datePublished" (.Date.Format "2006-01-02") "dateModified" (.Lastmod.Format "2006-01-02")) }}{{ end }}
+{{- else }}
+{{- $ld = merge $ld (dict "@type" "CollectionPage" "name" .Title) }}
+{{- end }}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 
 <!-- Feeds -->
 {{- with .OutputFormats.Get "RSS" }}

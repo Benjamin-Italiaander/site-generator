@@ -1,0 +1,33 @@
+{{- /* Language switch in the header: EN | NL. Each link leads to the same page
+       in the other language (or that language's home page if it has none).
+       The choice is remembered in the browser; a first visit to the English
+       home page from a Dutch browser goes to the Dutch home page. */ -}}
+{{- $cur := . }}
+<div class="Header-item mr-3 nb-lang-switch" role="navigation" aria-label="{{ i18n "language" }}">
+  {{- range $i, $s := site.Sites }}
+  {{- $lang := $s.Language.Lang }}
+  {{- $target := $s.Home }}
+  {{- range $cur.AllTranslations }}{{ if eq .Lang $lang }}{{ $target = . }}{{ end }}{{ end }}
+  {{- if $i }}<span class="nb-lang-sep" aria-hidden="true">|</span>{{ end }}
+  <a class="Header-link nb-lang-link{{ if eq $lang $cur.Lang }} selected{{ end }}" href="{{ $target.RelPermalink }}"
+     hreflang="{{ $lang }}" lang="{{ $lang }}" data-lang="{{ $lang }}" title="{{ $s.Language.LanguageName }}"
+     {{- if eq $lang $cur.Lang }} aria-current="true"{{ end }}>{{ upper $lang }}</a>
+  {{- end }}
+</div>
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("nb-lang"); } catch (e) {}
+  document.querySelectorAll(".nb-lang-link").forEach(function (a) {
+    a.addEventListener("click", function () {
+      try { localStorage.setItem("nb-lang", a.dataset.lang); } catch (e) {}
+    });
+  });
+  {{- if and .IsHome (eq .Lang site.Home.Lang) (eq .Lang "en") }}
+  var want = saved || ((navigator.languages && navigator.languages[0]) || navigator.language || "").slice(0, 2).toLowerCase();
+  {{- range .Translations }}
+  if (want === {{ .Lang }}) location.replace({{ .RelPermalink }});
+  {{- end }}
+  {{- end }}
+})();
+</script>

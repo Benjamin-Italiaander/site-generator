@@ -1,7 +1,7 @@
 {{- /* GitHub-style path header:  Author / Linux / yubikey / Note title */ -}}
 <h1 class="nb-path break-word f3 text-normal mb-2">
   {{ partial "icon.html" (cond .IsPage "file" "repo") }}
-  <a href="{{ "" | relURL }}">{{ site.Params.author }}</a>
+  <a href="{{ site.Home.RelPermalink }}">{{ site.Params.author }}</a>
   {{- range .Ancestors.Reverse }}{{ if not .IsHome }}
   <span class="path-divider">/</span>
   <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>

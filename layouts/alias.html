@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+{{- /* Redirect page for an old URL: search engines should index the new one. */}}
+<html lang="{{ .Page.Lang }}">
+  <head>
+    <title>{{ .Permalink }}</title>
+    <link rel="canonical" href="{{ .Permalink }}">
+    <meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+  </head>
+</html>

@@ -4,6 +4,12 @@
     ../Linux/README.md#x     -> URL of the Linux section + #x
     file.pdf / page.html     -> /<folder of this note>/file.pdf (static_notes)
   Absolute URLs, mailto:, #anchors and /absolute paths are left alone.
+
+  The site has an English and a Dutch half. A note is found by where it lives
+  in My_Notes (front matter sourcePath / sourcePaths, set by fill_site.sh).
+  A link to another note opens that note in the language of the current page;
+  a link to the current page's own translation ("read the original") keeps
+  the language it points to.
 */ -}}
 {{- $dest := .Destination -}}
 {{- $u := $dest -}}
@@ -20,10 +26,24 @@
   {{- $full := path.Join "/" $dir $path -}}
   {{- if findRE `(?i)\.md$` $full -}}
     {{- $logical := replaceRE `(?i)(/readme)?\.md$` "" $full -}}
-    {{- $target := site.GetPage (cond (eq $logical "") "/" $logical) -}}
-    {{- if not $target -}}
-      {{- /* the page was merged/moved by fill_site.sh: find it by its original path */ -}}
-      {{- range where site.Pages "Params.sourcePath" $logical }}{{ $target = . }}{{ end -}}
+    {{- if eq $logical "" }}{{ $logical = "/" }}{{ end -}}
+    {{- $lang := .Page.Lang -}}
+    {{- /* 1. the page made from that file, preferring the current language */ -}}
+    {{- $found := slice -}}
+    {{- range site.Sites -}}{{- range .Pages -}}
+      {{- if or (eq .Params.sourcePath $logical) (in (.Params.sourcePaths | default slice) $logical) -}}
+        {{- $found = $found | append . -}}
+      {{- end -}}
+    {{- end -}}{{- end -}}
+    {{- $target := false -}}
+    {{- range first 1 (where $found "Lang" $lang) }}{{ $target = . }}{{ end -}}
+    {{- if not $target }}{{ range first 1 $found }}{{ $target = . }}{{ end }}{{ end -}}
+    {{- if not $target }}{{ with site.GetPage $logical }}{{ $target = . }}{{ end }}{{ end -}}
+    {{- /* 2. another note: show it in the language of this page */ -}}
+    {{- with $target -}}
+      {{- if not (in $.Page.AllTranslations .) -}}
+        {{- range .AllTranslations }}{{ if eq .Lang $lang }}{{ $target = . }}{{ end }}{{ end -}}
+      {{- end -}}
     {{- end -}}
     {{- with $target -}}
       {{- $u = printf "%s%s" .RelPermalink $frag -}}

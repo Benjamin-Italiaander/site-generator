@@ -1,0 +1,15 @@
+# Interface text of the notes site (Dutch). English: en.toml
+overview = "Overzicht"
+index = "Index"
+topics = "Onderwerpen"
+pinned = "Uitgelicht"
+words = "woorden"
+created = "Gemaakt"
+search = "Zoeken"
+language = "Taal"
+[folders]
+one = "{{ .Count }} map"
+other = "{{ .Count }} mappen"
+[notes]
+one = "{{ .Count }} notitie"
+other = "{{ .Count }} notities"

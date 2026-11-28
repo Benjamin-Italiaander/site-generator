@@ -8,7 +8,7 @@
           <div class="flex-auto min-width-0 width-fit mr-3">
             <div class="d-flex">
               <div class="d-none d-md-block">
-                <a class="avatar mr-2 flex-shrink-0" href="{{ .Site.BaseURL }}">
+                <a class="avatar mr-2 flex-shrink-0" href="{{ site.Home.RelPermalink }}">
                   <img class=" avatar-user"
                     src="{{ with $.Site.Params.avatar }}{{ $.Site.Params.avatar }}{{ else }}{{ "images/avatar.png" | absURL }}{{ end }}"
                     width="32" height="32"></a>
@@ -17,7 +17,7 @@
                 {{ partial "repo-path.html" . }}
                 {{- if not .Date.IsZero }}
                 <div class="note m-0">
-                  Created <relative-time datetime="{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}" class="no-wrap">{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</relative-time>
+                  {{ i18n "created" }} <relative-time datetime="{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}" class="no-wrap">{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</relative-time>
                 </div>
                 {{- end }}
               </div>
@@ -47,7 +47,7 @@
                         </div>
                       </div>
                     </details-menu>
-                      {{ countwords .Content }} Words
+                      {{ countwords .Content }} {{ i18n "words" }}
                     <!-- <span class="file-info-divider"></span>
                                         {{ .ReadingTime }} min -->
 

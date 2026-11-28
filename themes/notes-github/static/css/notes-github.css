@@ -52,3 +52,10 @@
   .container-lg.px-3 { padding-left: 8px !important; padding-right: 8px !important; }
   .pinned-item-list-item { padding: 12px !important; }
 }
+
+/* ---------------------------------------------------------------- language switch */
+.nb-lang-switch { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.nb-lang-switch .nb-lang-link { opacity: .6; padding: 0 2px; }
+.nb-lang-switch .nb-lang-link.selected { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.nb-lang-switch .nb-lang-link:hover { opacity: 1; }
+.nb-lang-switch .nb-lang-sep { opacity: .4; margin: 0 4px; color: var(--color-header-text, #fff); }

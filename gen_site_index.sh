@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CONTENT="content"
+# gen_site_index.sh [CONTENT_DIR] [LANG] — write CONTENT_DIR/site-index/_index.md,
+# a list of every page. LANG (en or nl) sets the language of the page and the
+# URL prefix (/nl/ for Dutch).
+CONTENT="${1:-content}"
+LANG_CODE="${2:-en}"
+PREFIX=""; [ "$LANG_CODE" = "en" ] || PREFIX="/$LANG_CODE"
 OUTPUT="$CONTENT/site-index/_index.md"
 TMPFILE=$(mktemp)
 trap 'rm -f "$TMPFILE"' EXIT
@@ -31,7 +36,7 @@ to_url() {
         */_index)         echo "/${rel%/_index}/" ;;
         */index)          echo "/${rel%/index}/" ;;
         *)                echo "/$rel/" ;;
-    esac | sed 's/ /-/g'   # Hugo turns spaces in file names into hyphens
+    esac | sed 's/ /-/g; s|^|'"$PREFIX"'|'   # Hugo turns spaces in file names into hyphens
 }
 
 # Format a raw path component as a readable section heading
@@ -62,20 +67,22 @@ done < <(find "$CONTENT" -name "*.md" | sort) | sort >> "$TMPFILE"
 mkdir -p "$(dirname "$OUTPUT")"
 {
     echo '---'
-    echo 'title: "Site Index"'
-    echo '---'
-    echo ''
-    echo '# Site Index'
-    echo ''
-    echo '*All pages on this site, grouped by section.*'
-    echo ''
+    if [ "$LANG_CODE" = "nl" ]; then
+        echo 'title: "Site-index"'; echo '---'; echo ''
+        echo '# Site-index'; echo ''
+        echo "*Alle pagina's van deze site, per onderdeel.*"; echo ''
+    else
+        echo 'title: "Site Index"'; echo '---'; echo ''
+        echo '# Site Index'; echo ''
+        echo '*All pages on this site, grouped by section.*'; echo ''
+    fi
 
     current_section=""
     while IFS='|' read -r section title url; do
         if [ "$section" != "$current_section" ]; then
             [ -n "$current_section" ] && echo ""
             if [ "$section" = "__home" ]; then
-                echo "## Home"; echo ""
+                if [ "$LANG_CODE" = "nl" ]; then echo "## Start"; else echo "## Home"; fi; echo ""
             else
                 echo "## $(format_section "$section")"; echo ""
             fi
