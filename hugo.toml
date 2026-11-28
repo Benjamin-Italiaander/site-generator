@@ -97,3 +97,11 @@ home = ["HTML", "RSS", "JSON"]
 
 [markup.goldmark.renderer]
   unsafe = true   # notes contain raw HTML (<img>, <details>, ...)
+
+# Formulas between $$ ... $$ are passed to KaTeX untouched; without this the
+# Markdown parser eats backslashes (\\ new line, \| norm) inside them.
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block = [["$$", "$$"]]
+    inline = []

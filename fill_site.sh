@@ -22,6 +22,8 @@
 #     on a copy of My_Notes, so the site is always up to date
 #   * taxonomy.toml in the notes -> a page per topic and genre (/topic/..., /genre/...),
 #     listing every note that has that topic: / genre: in its front matter
+#   * notes with `external:` in their front matter are first refreshed from
+#     GitHub and translated to Dutch with the local AI (sync_external.py)
 #   * Every other file (images, pdf, mp4, html, ...) -> static_notes/<same path>
 #       so it is served at /<same path>. The render hooks in
 #       layouts/_markup/ rewrite relative image/link paths to those URLs.
@@ -52,6 +54,15 @@ elif [ "$PULL" -eq 1 ] && [ -d "$NOTES/.git" ]; then
 fi
 NOTES="$(readlink -f "$NOTES")"
 echo "Source: $NOTES"
+
+# --- External notes: fetch them from GitHub ---------------------------------
+# A note with `external: <GitHub file URL>` in its front matter gets the text of
+# that file (e.g. a repository README). You get a warning when its Dutch version
+# is out of date (NOTES_AI_TRANSLATE=1 lets the local AI translate it).
+# This updates My_Notes itself; commit it afterwards (see sync_external.py).
+# To preview a repository before you push it:
+#   EXTERNAL_LOCAL=OWNER/REPO=../repo ./fill_site.sh
+./sync_external.py "$NOTES" ${EXTERNAL_LOCAL:+--local "$EXTERNAL_LOCAL"}
 
 # --- Build into a staging folder ---------------------------------------------
 # Everything is generated in a temp folder first and synced over at the end,
