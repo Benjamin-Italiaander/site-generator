@@ -15,7 +15,7 @@
     {{- end }}
     {{ partial "pinned.html" . }}
     <div class="mt-4">
-      <h2 class="f4 mb-2 text-normal">{{ i18n "topics" }}</h2>
+      <h2 class="f4 mb-2 text-normal">{{ i18n "sections" }}</h2>
       <ol class="d-flex flex-wrap list-style-none gutter-condensed mb-4">
         {{- range sort site.Home.Sections "LinkTitle" }}
         {{- if ne .Section "site-index" }}
@@ -42,6 +42,12 @@
         {{- end }}
         {{- end }}
       </ol>
+    </div>
+
+    <div class="mt-2 mb-4">
+      <h2 class="f4 mb-2 text-normal">{{ partial "icon.html" "tag" }} {{ i18n "browse" }}</h2>
+      {{ partial "term-chips.html" (dict "kind" "topic" "current" false) }}
+      {{- with site.GetPage "/topic" }}<p class="mt-2 f6"><a href="{{ .RelPermalink }}">{{ i18n "allTopics" }} →</a></p>{{ end }}
     </div>
 
     <div id="pinned-items-modal-wrapper"></div>

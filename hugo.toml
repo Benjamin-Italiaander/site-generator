@@ -6,8 +6,6 @@ theme = ["notes-github", "github-style"]
 staticDir = ["static", "static_notes"]
 disablePathToLower = true
 enableRobotsTXT = true      # layouts/robots.txt (points to the sitemap)
-# The notes don't use tags or categories: no empty tag/category pages
-disableKinds = ["taxonomy", "term"]
 
 # Two languages: English at /, Dutch at /nl/. fill_site.sh fills
 # content/en and content/nl; a note and its translation share a path,
@@ -62,11 +60,12 @@ home = ["HTML", "RSS", "JSON"]
   # customSCSS = ["scss/custom.scss"]
   # customJS = ["js/custom.js"]
 
+# Notes are sorted by topic (what it's about) and genre (what kind of page).
+# Front matter: topic: ["security", "ssh"] and genre: "guide". The names and
+# descriptions come from taxonomy.toml in My_Notes (see taxonomy_pages.py).
 [taxonomies]
-  category = "categories"
-  series = "series"
-  tag = "tags"
-  author = "authors"
+  topic = "topic"
+  genre = "genre"
 
 # Social links
 [[params.social]]

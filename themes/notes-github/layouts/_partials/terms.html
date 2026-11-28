@@ -1,0 +1,16 @@
+{{- /* The genre and topics of a page, as clickable labels.
+       Use {{ partial "terms.html" . }}, or (dict "page" . "skip" $term) to leave one out. */ -}}
+{{- $p := . }}{{ $skip := false }}
+{{- if reflect.IsMap . }}{{ $p = .page }}{{ $skip = .skip }}{{ end }}
+{{- $genres := $p.GetTerms "genre" }}
+{{- $topics := $p.GetTerms "topic" }}
+{{- if or $genres $topics }}
+<div class="nb-terms">
+  {{- range $genres }}{{ if ne . $skip }}
+  <a class="nb-chip nb-chip-genre" href="{{ .RelPermalink }}" title="{{ i18n "genres" }}">{{ with .Params.emoji }}<span aria-hidden="true">{{ . }}</span> {{ end }}{{ .LinkTitle }}</a>
+  {{- end }}{{ end }}
+  {{- range $topics }}{{ if ne . $skip }}
+  <a class="nb-chip" href="{{ .RelPermalink }}" title="{{ i18n "topics" }}">{{ with .Params.emoji }}<span aria-hidden="true">{{ . }}</span> {{ end }}{{ .LinkTitle }}</a>
+  {{- end }}{{ end }}
+</div>
+{{- end }}

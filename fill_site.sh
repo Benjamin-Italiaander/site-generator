@@ -20,6 +20,8 @@
 #   * The overview indexes (recipes by dish, reminders by topic, quotes, Linux)
 #     are regenerated on every run by the notes' own scripts (GENERATORS below),
 #     on a copy of My_Notes, so the site is always up to date
+#   * taxonomy.toml in the notes -> a page per topic and genre (/topic/..., /genre/...),
+#     listing every note that has that topic: / genre: in its front matter
 #   * Every other file (images, pdf, mp4, html, ...) -> static_notes/<same path>
 #       so it is served at /<same path>. The render hooks in
 #       layouts/_markup/ rewrite relative image/link paths to those URLs.
@@ -110,7 +112,7 @@ while IFS= read -r -d '' src; do
     mkdir -p "$STATIC/$(dirname "$rel")"
     cp "$src" "$STATIC/$rel"
     n_assets=$((n_assets + 1))
-done < <(find_notes ! -iname '*.md')
+done < <(find_notes ! -iname '*.md' ! -name taxonomy.toml)
 
 # --- Markdown -----------------------------------------------------------------
 # awk program that normalises a note into Hugo-ready markdown:
@@ -392,6 +394,9 @@ CONTENT="$ALL_CONTENT"
 
 # --- Redirects (aliases) must not clash between the two halves -------------
 ./fix_aliases.py "$CONTENT"
+
+# --- Topic and genre pages (from taxonomy.toml in the notes) ---------------
+./taxonomy_pages.py "$NOTES" "$CONTENT"
 
 # --- Sync staging -> real folders (only changed files are touched) ------------
 mkdir -p "$FINAL_CONTENT" "$FINAL_STATIC"

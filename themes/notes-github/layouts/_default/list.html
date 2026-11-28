@@ -10,6 +10,7 @@
     {{ partial "mobile-menus.html" . }}
     {{ partial "repo-path.html" . }}
     {{- with .Description }}<p class="f5 text-gray mb-3">{{ . }}</p>{{ end }}
+    {{ partial "terms.html" . }}
 
     {{- $pages := .RegularPages }}
     {{- if eq .Kind "term" "taxonomy" }}{{ $pages = .Pages }}{{ end }}

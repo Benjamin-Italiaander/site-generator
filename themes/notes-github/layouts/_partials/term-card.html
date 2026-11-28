@@ -1,0 +1,12 @@
+{{- /* A topic or genre as a card: emoji, name, number of notes, description. */ -}}
+{{- $n := len .Pages }}
+<li class="col-12 col-md-6 col-lg-4 mb-3 d-flex flex-content-stretch">
+  <a class="Box nb-term-card d-flex flex-column p-3 width-full" href="{{ .RelPermalink }}">
+    <span class="d-flex flex-items-center">
+      <span class="nb-term-emoji mr-2" aria-hidden="true">{{ .Params.emoji }}</span>
+      <span class="text-bold flex-auto">{{ .Title }}</span>
+      <span class="Counter">{{ $n }}</span>
+    </span>
+    {{- with .Description }}<span class="text-gray f6 mt-2">{{ . }}</span>{{ end }}
+  </a>
+</li>

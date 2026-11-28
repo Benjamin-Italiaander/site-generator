@@ -1,0 +1,33 @@
+{{- /* /topic/ and /genre/: every topic (or genre) as a card, the other kind as labels below. */ -}}
+{{ define "content" }}
+<div class="application-main">
+  {{ partial "menus.html" . }}
+  <div class="container-xl px-3 px-md-4 px-lg-5 mt-4">
+    {{ partial "mobile-menus.html" . }}
+    {{ partial "repo-path.html" . }}
+    {{- with .Description }}<p class="f5 text-gray mb-3">{{ . }}</p>{{ end }}
+    {{- $kind := .Data.Plural }}
+    {{- if eq $kind "topic" }}
+      {{- $terms := .Pages }}
+      {{- range slice "tech" "life" "" }}
+      {{- $g := . }}
+      {{- $in := slice }}{{ range $terms }}{{ if eq (.Params.group | default "") $g }}{{ $in = $in | append . }}{{ end }}{{ end }}
+      {{- with $in }}
+      <h2 class="f4 text-normal mt-4 mb-2">{{ if $g }}{{ i18n (printf "group_%s" $g) }}{{ else }}{{ i18n "misc" }}{{ end }}</h2>
+      <ol class="d-flex flex-wrap list-style-none gutter-condensed mb-2">
+        {{- range sort . "Title" }}{{ partial "term-card.html" . }}{{ end }}
+      </ol>
+      {{- end }}
+      {{- end }}
+      <h2 class="f4 text-normal mt-4 mb-2">{{ i18n "genres" }}</h2>
+      {{ partial "term-chips.html" (dict "kind" "genre" "current" false) }}
+    {{- else }}
+      <ol class="d-flex flex-wrap list-style-none gutter-condensed mb-2">
+        {{- range sort .Pages "Title" }}{{ partial "term-card.html" . }}{{ end }}
+      </ol>
+      <h2 class="f4 text-normal mt-4 mb-2">{{ i18n "topics" }}</h2>
+      {{ partial "term-chips.html" (dict "kind" "topic" "current" false) }}
+    {{- end }}
+  </div>
+</div>
+{{ end }}

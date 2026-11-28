@@ -1,0 +1,17 @@
+{{- /* One note in a topic or genre list: title, where it lives, its labels.
+       (dict "page" $p "skip" $term) */ -}}
+{{- $p := .page }}
+{{- $crumbs := slice }}
+{{- range $p.Ancestors.Reverse }}{{ if not .IsHome }}{{ $crumbs = $crumbs | append .LinkTitle }}{{ end }}{{ end }}
+<div class="Box-row py-2 nb-note-row">
+  <div class="d-flex flex-items-center">
+    <span class="mr-3 text-gray">{{ partial "icon.html" "file" }}</span>
+    <a class="nb-name flex-auto mr-3" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
+    {{- if not $p.Date.IsZero }}<span class="text-gray f6 no-wrap ml-3 nb-date">{{ $p.Date | time.Format ":date_medium" }}</span>{{ end }}
+  </div>
+  <div class="nb-row-meta">
+    {{- with $crumbs }}<span class="text-gray f6 mr-2">{{ delimit . " / " }}</span>{{ end }}
+    {{ partial "terms.html" (dict "page" $p "skip" .skip) }}
+  </div>
+  {{- with $p.Description }}<div class="text-gray f6 nb-row-desc">{{ . }}</div>{{ end }}
+</div>

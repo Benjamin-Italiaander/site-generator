@@ -1,0 +1,9 @@
+{{- /* All terms of a taxonomy as labels with a count: (dict "kind" "topic" "current" $page) */ -}}
+{{- $cur := .current }}
+{{- with site.GetPage (printf "/%s" .kind) }}
+<div class="nb-terms">
+  {{- range sort .Pages "Title" }}
+  <a class="nb-chip{{ if eq $.kind "genre" }} nb-chip-genre{{ end }}{{ if eq . $cur }} selected{{ end }}" href="{{ .RelPermalink }}">{{ with .Params.emoji }}<span aria-hidden="true">{{ . }}</span> {{ end }}{{ .Title }} <span class="nb-chip-count">{{ len .Pages }}</span></a>
+  {{- end }}
+</div>
+{{- end }}

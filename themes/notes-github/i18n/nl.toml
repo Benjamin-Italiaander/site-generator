@@ -2,14 +2,25 @@
 overview = "Overzicht"
 index = "Index"
 topics = "Onderwerpen"
+sections = "Onderdelen"
 pinned = "Uitgelicht"
 words = "woorden"
 created = "Gemaakt"
 search = "Zoeken"
 language = "Taal"
+browse = "Bladeren op onderwerp"
+allTopics = "Alle onderwerpen en genres"
+genres = "Genres"
+group_tech = "Linux & techniek"
+group_life = "Leven"
+misc = "Overig"
+otherTopics = "Andere onderwerpen"
+otherGenres = "Andere genres"
+
 [folders]
 one = "{{ .Count }} map"
 other = "{{ .Count }} mappen"
+
 [notes]
 one = "{{ .Count }} notitie"
 other = "{{ .Count }} notities"

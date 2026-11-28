@@ -2,14 +2,25 @@
 overview = "Overview"
 index = "Index"
 topics = "Topics"
+sections = "Sections"
 pinned = "Pinned"
 words = "Words"
 created = "Created"
 search = "Search"
 language = "Language"
+browse = "Browse by topic"
+allTopics = "All topics and genres"
+genres = "Genres"
+group_tech = "Linux & tech"
+group_life = "Life"
+misc = "Other"
+otherTopics = "Other topics"
+otherGenres = "Other genres"
+
 [folders]
 one = "{{ .Count }} folder"
 other = "{{ .Count }} folders"
+
 [notes]
 one = "{{ .Count }} note"
 other = "{{ .Count }} notes"

@@ -11,6 +11,11 @@
 </a>
 {{- end }}
 {{- end }}
+{{- with site.GetPage "/topic" }}
+<a class="UnderlineNav-item{{ if or (eq $current.Kind "taxonomy") (eq $current.Kind "term") }} selected{{ end }}" href="{{ .RelPermalink }}">
+  {{ partial "icon.html" "tag" }} {{ i18n "topics" }}
+</a>
+{{- end }}
 {{- with site.GetPage "/site-index" }}
 <a class="UnderlineNav-item{{ if eq $current . }} selected{{ end }}" href="{{ .RelPermalink }}">
   {{ partial "icon.html" "list" }} {{ i18n "index" }}

@@ -1,0 +1,61 @@
+{{- /* One topic or genre: all its notes.
+       A topic page groups its notes by genre (guides, tips, fixes, ...);
+       a genre page groups them by section (Linux, Slices of Life, ...). */ -}}
+{{ define "content" }}
+<div class="application-main">
+  {{ partial "menus.html" . }}
+  <div class="container-xl px-3 px-md-4 px-lg-5 mt-4">
+    {{ partial "mobile-menus.html" . }}
+    {{ partial "repo-path.html" . }}
+    {{- with .Description }}<p class="f5 text-gray mb-3">{{ . }}</p>{{ end }}
+    {{- $term := . }}
+    {{- $pages := .Pages }}
+    {{- $kind := .Data.Plural }}
+    {{- $covered := slice }}
+    {{- if eq $kind "topic" }}
+      {{- with site.GetPage "/genre" }}
+      {{- range sort .Pages "Title" }}
+      {{- $g := . }}
+      {{- $sub := intersect $pages $g.Pages }}
+      {{- with $sub }}
+      {{- $covered = $covered | append . }}
+      <div class="Box mb-4 nb-files">
+        <div class="Box-header py-2 d-flex flex-items-center">
+          <a class="text-bold flex-auto" href="{{ $g.RelPermalink }}">{{ $g.Params.emoji }} {{ $g.Title }}</a>
+          <span class="text-gray f6">{{ i18n "notes" (len .) }}</span>
+        </div>
+        {{- range sort . "Title" }}{{ partial "note-row.html" (dict "page" . "skip" $term) }}{{ end }}
+      </div>
+      {{- end }}
+      {{- end }}
+      {{- end }}
+    {{- else }}
+      {{- range sort site.Home.Sections "Params.sortKey" }}
+      {{- $s := . }}
+      {{- $sub := slice }}{{ range $pages }}{{ if or (eq . $s) (.IsDescendant $s) }}{{ $sub = $sub | append . }}{{ end }}{{ end }}
+      {{- with $sub }}
+      {{- $covered = $covered | append . }}
+      <div class="Box mb-4 nb-files">
+        <div class="Box-header py-2 d-flex flex-items-center">
+          <a class="text-bold flex-auto" href="{{ $s.RelPermalink }}">{{ partial "icon.html" "repo" }} {{ $s.LinkTitle }}</a>
+          <span class="text-gray f6">{{ i18n "notes" (len .) }}</span>
+        </div>
+        {{- range sort . "Title" }}{{ partial "note-row.html" (dict "page" . "skip" $term) }}{{ end }}
+      </div>
+      {{- end }}
+      {{- end }}
+    {{- end }}
+    {{- $rest := complement $covered $pages }}
+    {{- with $rest }}
+    <div class="Box mb-4 nb-files">
+      <div class="Box-header py-2"><span class="text-bold">{{ i18n "misc" }}</span></div>
+      {{- range sort . "Title" }}{{ partial "note-row.html" (dict "page" . "skip" $term) }}{{ end }}
+    </div>
+    {{- end }}
+
+    <h2 class="f4 text-normal mt-4 mb-2">{{ if eq $kind "topic" }}{{ i18n "otherTopics" }}{{ else }}{{ i18n "otherGenres" }}{{ end }}</h2>
+    {{ partial "term-chips.html" (dict "kind" $kind "current" $term) }}
+    <p class="mt-3 f6"><a href="{{ (site.GetPage "/topic").RelPermalink }}">{{ partial "icon.html" "tag" }} {{ i18n "allTopics" }} →</a></p>
+  </div>
+</div>
+{{ end }}
