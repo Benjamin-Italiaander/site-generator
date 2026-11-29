@@ -79,3 +79,8 @@
 .nb-note-row .nb-row-meta .nb-terms { margin: 4px 0; }
 .nb-note-row .nb-row-desc { margin-left: 28px; }
 @media (max-width: 767px) { .nb-note-row .nb-row-desc, .nb-note-row .nb-date { display: none; } }
+
+/* RSS link in the footer */
+.nb-rss { color: inherit; }
+.nb-rss .octicon { fill: #f26522; vertical-align: text-bottom; margin-right: 2px; }
+.nb-rss:hover { color: var(--color-accent-fg, #0969da); }

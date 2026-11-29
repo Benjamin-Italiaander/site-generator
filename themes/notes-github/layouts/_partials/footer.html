@@ -1,5 +1,13 @@
+{{- /* Footer: copyright and the RSS feed of the language being read
+       (English: /index.xml, Dutch: /nl/index.xml). */ -}}
 <div class="footer container-xl width-full p-responsive">
-  <div class="d-flex flex-justify-center pt-6 pb-6 mt-6 f6 text-gray border-top border-gray-light">
-    © Benjamin Italiaander 2014
+  <div class="d-flex flex-justify-center flex-items-center flex-wrap pt-6 pb-6 mt-6 f6 text-gray border-top border-gray-light">
+    <span>© Benjamin Italiaander 2014</span>
+    {{- with site.Home.OutputFormats.Get "rss" }}
+    <span class="mx-2" aria-hidden="true">·</span>
+    <a class="nb-rss Link--muted" href="{{ .RelPermalink }}" type="application/rss+xml" title="{{ if eq site.Language.Lang "nl" }}RSS-feed: nieuwe notities{{ else }}RSS feed: new notes{{ end }}">
+      {{ partial "icon.html" "rss" }} RSS
+    </a>
+    {{- end }}
   </div>
 </div>
