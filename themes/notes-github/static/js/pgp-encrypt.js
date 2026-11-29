@@ -1,12 +1,14 @@
 // pgp-encrypt.js — encrypt a message (and files) to my public key, in your
 // own browser, with OpenPGP.js. Nothing is sent anywhere: you copy the result
-// into an email yourself.
+// and send it yourself.
 //
 // A note switches it on with `pgp_encrypt: true` in its front matter and marks
 // the place with
 //   <div class="pgp-encrypt" data-key="/contact/key.asc"
-//        data-fingerprint="0DE0 7C49 ..." data-email="me@example.org"></div>
+//        data-fingerprint="0DE0 7C49 ..."></div>
 // The key is checked against data-fingerprint before anything is encrypted.
+// data-email="..." is optional: with it there is an "Open email" button.
+// The email address inside the key's user ID is never shown.
 (() => {
   const nl = document.documentElement.lang === 'nl';
   const T = nl ? {
@@ -17,7 +19,7 @@
     files: 'Bestanden (optioneel)', filesHint: 'Elk bestand wordt apart versleuteld tot een .gpg-bestand dat je als bijlage meestuurt.',
     encrypt: 'Versleutelen', copy: 'Kopiëren', download: 'Download .asc', mail: 'E-mail openen', clear: 'Wissen',
     output: 'Versleuteld bericht', working: 'Bezig met versleutelen…',
-    done: 'Versleuteld. Kopieer de tekst hieronder in een e-mail aan', copied: 'Gekopieerd naar het klembord.',
+    done: 'Versleuteld. Kopieer de tekst hieronder en stuur hem naar mij', copied: 'Gekopieerd naar het klembord.',
     nocopy: 'Kopiëren lukte niet; selecteer de tekst en kopieer hem zelf.', empty: 'Typ eerst een bericht of kies een bestand.',
     fileDone: 'versleuteld, download:', subject: 'Versleuteld bericht voor Benjamin', chars: 'tekens',
     keyinfo: 'Sleutel', fp: 'Vingerafdruk',
@@ -26,10 +28,10 @@
     badfp: 'The loaded key does NOT have the expected fingerprint. Do not encrypt anything; contact me another way.',
     loadfail: 'The key could not be loaded.',
     message: 'Your message', placeholder: 'Type your message here. It only leaves your computer encrypted, when you send it yourself.',
-    files: 'Files (optional)', filesHint: 'Each file is encrypted separately into a .gpg file that you attach to your email.',
+    files: 'Files (optional)', filesHint: 'Each file is encrypted separately into a .gpg file that you send along with your message.',
     encrypt: 'Encrypt', copy: 'Copy', download: 'Download .asc', mail: 'Open email', clear: 'Clear',
     output: 'Encrypted message', working: 'Encrypting…',
-    done: 'Encrypted. Paste the text below into an email to', copied: 'Copied to the clipboard.',
+    done: 'Encrypted. Copy the text below and send it to me', copied: 'Copied to the clipboard.',
     nocopy: 'Copying did not work; select the text and copy it yourself.', empty: 'Type a message or choose a file first.',
     fileDone: 'encrypted, download:', subject: 'Encrypted message for Benjamin', chars: 'characters',
     keyinfo: 'Key', fp: 'Fingerprint',
@@ -62,6 +64,7 @@
     const copyBtn = el('button', { type: 'button', class: 'btn', disabled: '', text: T.copy });
     const dlBtn = el('button', { type: 'button', class: 'btn', disabled: '', text: T.download });
     const mailBtn = el('a', { class: 'btn', href: '#', 'aria-disabled': 'true', text: T.mail });
+    if (!email) mailBtn.hidden = true;
     const fileOut = el('ul', { class: 'nb-pgp-filelist' });
 
     root.replaceChildren(
@@ -86,7 +89,8 @@
         const armored = await (await fetch(keyUrl, { cache: 'no-cache' })).text();
         const k = await openpgp.readKey({ armoredKey: armored });
         const fp = norm(k.getFingerprint());
-        const uid = (k.users[0] && k.users[0].userID && k.users[0].userID.userID) || '';
+        // only the name: the email address in the user ID is left out
+        const uid = ((k.users[0] && k.users[0].userID && k.users[0].userID.userID) || '').replace(/\s*<[^>]*>\s*/g, '').trim();
         keyline.replaceChildren(
           el('span', { text: `${T.keyinfo}: ${uid}` }), el('br'),
           el('span', { text: `${T.fp}: ` }), el('code', { text: group(fp) }));
@@ -129,7 +133,7 @@
           });
           fileOut.append(el('li', {}, `${f.name} ${T.fileDone} `, download(f.name + '.gpg', enc, 'application/pgp-encrypted')));
         }
-        say(`${T.done} ${email}.`, 'nb-pgp-ok');
+        say(email ? `${T.done} (${email}).` : `${T.done}.`, 'nb-pgp-ok');
       } catch (e) {
         say(`${e.message || e}`, 'nb-pgp-bad');
       } finally {
