@@ -43,12 +43,12 @@ home = ["HTML", "RSS", "JSON"]
 [params]
   author = "Benjamin Italiaander"
   description = "Linux fanatic · Network engineer · Open infrastructure & local AI enthusiast. Building the infrastructure that should already exist."
-  keywords = "python, keras, Bash, kitty, kitten"
+  keywords = "Linux, YubiKey, GnuPG, SSH, SSL, networking, open infrastructure, CLI, notes, recipes"
 
   # --- github-style ---
   github = "Benjamin-Italiaander"
   linkedin = "italiaander"        # shown in the sidebar under Organizations
-  avatar = "/avatar.png"
+  avatar = "/avatar.jpg"          # small copy of My_Notes/avatar.png (static/avatar.jpg)
   headerIcon = "/images/icon-192.png"
   favicon = "/img/favicon-32x32.png"
   userStatusEmoji = "🐧"

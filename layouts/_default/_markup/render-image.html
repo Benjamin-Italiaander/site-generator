@@ -1,13 +1,23 @@
 {{- /*
   Relative image paths in My_Notes (img/x.png, ./../../img/x.png) are resolved
   against the note's own folder, pointing at the copy in static_notes/.
+  When fill_site.sh made a smaller WebP copy (x.png.webp), browsers that can
+  show WebP get that one; the original stays as fallback.
 */ -}}
 {{- $src := .Destination -}}
+{{- $local := "" -}}
 {{- if and $src (not (findRE `^(?i)([a-z][a-z0-9+.-]*:|//|/)` $src)) -}}
   {{- $dir := "" -}}
   {{- with .Page.File -}}{{- $dir = replace .Dir "\\" "/" -}}{{- end -}}
   {{- with .Page.Params.sourceDir -}}{{- $dir = . -}}{{- end -}}{{- /* page was moved by fill_site.sh */ -}}
-  {{- $src = path.Join "/" $dir $src | strings.TrimPrefix "/" | relURL -}}
+  {{- $local = path.Join "/" $dir $src | strings.TrimPrefix "/" -}}
+  {{- $src = $local | relURL -}}
 {{- end -}}
-<img src="{{ $src | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy">
+{{- $alt := .PlainText | default (path.Base .Destination | replaceRE `\.[a-zA-Z]+$` "" | replaceRE `[_-]+` " ") -}}
+{{- $img := printf `<img src="%s" alt="%s"%s loading="lazy" decoding="async">` ($src | safeURL) $alt (cond (ne .Title "") (printf ` title="%s"` .Title) "") -}}
+{{- if and $local (fileExists (printf "static_notes/%s.webp" (urls.PathUnescape $local))) -}}
+<picture><source srcset="{{ printf "%s.webp" $src | safeURL }}" type="image/webp">{{ $img | safeHTML }}</picture>
+{{- else -}}
+{{ $img | safeHTML }}
+{{- end -}}
 {{- /* trim */ -}}

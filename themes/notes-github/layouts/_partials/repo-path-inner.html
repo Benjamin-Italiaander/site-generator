@@ -1,0 +1,8 @@
+  {{ partial "icon.html" (cond .IsPage "file" "repo") }}
+  <a href="{{ site.Home.RelPermalink }}">{{ site.Params.author }}</a>
+  {{- range .Ancestors.Reverse }}{{ if not .IsHome }}
+  <span class="path-divider">/</span>
+  <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+  {{- end }}{{ end }}
+  <span class="path-divider">/</span>
+  <strong><a href="{{ .RelPermalink }}">{{ if .IsPage }}{{ .Title }}{{ else }}{{ .LinkTitle }}{{ end }}</a></strong>

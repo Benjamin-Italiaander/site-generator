@@ -1,0 +1,14 @@
+{{- /* The <title> of a page (also used for og:title and twitter:title).
+       Home: name + what the site is about. Topic/genre pages: "Topic: SSH",
+       so they don't share a title with the folder of the same name. */ -}}
+{{- $nl := eq .Lang "nl" }}
+{{- $t := "" }}
+{{- if .IsHome }}
+  {{- $t = printf "%s · %s" site.Title (cond $nl "Linux-, netwerk- en infrastructuurnotities" "Linux, networking & infrastructure notes") }}
+{{- else if eq .Kind "term" }}
+  {{- $labels := cond $nl (dict "topic" "Onderwerp" "genre" "Genre") (dict "topic" "Topic" "genre" "Genre") }}
+  {{- $t = printf "%s: %s - %s" (index $labels .Data.Singular | default (.Data.Singular | humanize)) .Title site.Title }}
+{{- else }}
+  {{- $t = printf "%s - %s" .Title site.Title }}
+{{- end }}
+{{- return $t }}

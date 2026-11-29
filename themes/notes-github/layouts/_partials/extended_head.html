@@ -3,8 +3,11 @@
 {{- $desc := "" }}
 {{- if .IsHome }}{{ $desc = site.Params.description }}
 {{- else }}{{ $desc = .Description | default (.Summary | plainify) }}{{ end }}
-{{- $desc = $desc | plainify | htmlUnescape | truncate 300 | htmlUnescape }}
-{{- $title := cond .IsHome site.Title (printf "%s - %s" .Title site.Title) }}
+{{- if not (strings.TrimSpace ($desc | plainify)) }}{{/* folder or topic page without a text of its own */}}
+  {{- $desc = printf (cond (eq .Lang "nl") "%s: notities van %s over Linux, netwerken en het leven." "%s: notes by %s on Linux, networking and life.") .Title site.Params.author }}
+{{- end }}
+{{- $desc = $desc | plainify | htmlUnescape | truncate 160 | htmlUnescape }}
+{{- $title := partial "page-title.html" . }}
 {{- $image := (.Params.cover | default site.Params.avatar) | absURL }}
 {{- /* a note: a page, or a folder page that only shows one note (no subfolders, no notes) */ -}}
 {{- $isNote := or .IsPage (and (not .IsHome) (eq .Kind "section") (not .Sections) (not .RegularPages)) }}

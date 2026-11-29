@@ -412,6 +412,9 @@ CONTENT="$ALL_CONTENT"
 
 # --- Sync staging -> real folders (only changed files are touched) ------------
 mkdir -p "$FINAL_CONTENT" "$FINAL_STATIC"
+# Smaller WebP copies of large photos (served by render-image.html)
+python3 ./optimize_images.py "$STATIC" "$FINAL_STATIC"
+
 rsync -a --delete --checksum "$CONTENT/" "$FINAL_CONTENT/"
 rsync -a --delete --checksum "$STATIC/" "$FINAL_STATIC/"
 
