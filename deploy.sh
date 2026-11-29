@@ -34,6 +34,12 @@ touch public/.nojekyll                  # serve files as-is, no Jekyll processin
 mkdir -p public/.github/workflows
 cp deploy/pages-workflow.yml public/.github/workflows/static.yml
 [ -f public/CNAME ] || { echo "public/CNAME is missing (static/CNAME)" >&2; exit 1; }
+
+# --- 2b. A LaTeX-style PDF of every page (pdf/make_pdfs.mjs) -----------------
+# Renders each page's print.html in headless Chrome, saves <page>/<name>.pdf
+# and removes the print.html files. Unchanged pages come from .cache/pdf/.
+[ -d pdf/node_modules ] || pdf/setup.sh
+node pdf/make_pdfs.mjs public
 echo "Built $(find public -name index.html | wc -l) pages ($(du -sh public | cut -f1))."
 
 # --- 3. One fresh commit ------------------------------------------------------

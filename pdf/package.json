@@ -1,0 +1,13 @@
+{
+  "name": "tlnd-pdf",
+  "private": true,
+  "description": "Makes a LaTeX-style PDF of every page of the built site (see make_pdfs.mjs).",
+  "type": "module",
+  "scripts": {
+    "pdfs": "node make_pdfs.mjs ../public"
+  },
+  "dependencies": {
+    "katex": "0.16.10",
+    "puppeteer": "24.43.1"
+  }
+}

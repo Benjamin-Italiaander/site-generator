@@ -9,3 +9,7 @@ resources/
 
 # Python
 __pycache__/
+
+# PDF tooling (pdf/setup.sh installs it; PDFs are cached between deploys)
+pdf/node_modules/
+.cache/

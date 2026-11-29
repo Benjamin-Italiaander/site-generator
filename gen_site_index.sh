@@ -39,6 +39,18 @@ to_url() {
     esac | sed 's/ /-/g; s|^|'"$PREFIX"'|'   # Hugo turns spaces in file names into hyphens
 }
 
+# The PDF of a page (made during deploy.sh by pdf/make_pdfs.mjs), or "" when
+# the page has none. Same rule as the theme (layouts/_partials/pdf-file.html):
+# only pages with text of their own, named after the last part of the URL.
+pdf_url() {
+    local file="$1" url="$2" name
+    awk 'NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { fm = 0; next }
+         !fm && NF { found = 1; exit } END { exit !found }' "$file" || return 0
+    name="${url%/}"; name="${name##*/}"
+    case "$url" in /|"$PREFIX/") name="tlnd" ;; esac
+    printf '%s%s.pdf' "$url" "$name"
+}
+
 # Format a raw path component as a readable section heading
 format_section() {
     echo "$1" | tr '_-' '  ' | sed 's/\b\(.\)/\u\1/g'
@@ -60,7 +72,9 @@ while IFS= read -r filepath; do
     # Home page (_index.md at root)
     [ "$section" = "_index.md" ] && section="__home"
 
-    printf '%s|%s|%s\n' "$section" "$title" "$url"
+    pdf=$(pdf_url "$filepath" "$url")
+
+    printf '%s|%s|%s|%s\n' "$section" "$title" "$url" "$pdf"
 done < <(find "$CONTENT" -name "*.md" | sort) | sort >> "$TMPFILE"
 
 # Write the index page
@@ -78,7 +92,7 @@ mkdir -p "$(dirname "$OUTPUT")"
     fi
 
     current_section=""
-    while IFS='|' read -r section title url; do
+    while IFS='|' read -r section title url pdf; do
         if [ "$section" != "$current_section" ]; then
             [ -n "$current_section" ] && echo ""
             if [ "$section" = "__home" ]; then
@@ -88,7 +102,11 @@ mkdir -p "$(dirname "$OUTPUT")"
             fi
             current_section="$section"
         fi
-        echo "- [$title]($url)"
+        if [ -n "$pdf" ]; then
+            echo "- [$title]($url) <a class=\"nb-pdf-link\" href=\"$pdf\" download title=\"PDF\">PDF</a>"
+        else
+            echo "- [$title]($url)"
+        fi
     done < "$TMPFILE"
 } > "$OUTPUT"
 

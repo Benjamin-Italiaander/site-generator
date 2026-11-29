@@ -18,7 +18,7 @@
       <h2 class="f4 mb-2 text-normal">{{ i18n "sections" }}</h2>
       <ol class="d-flex flex-wrap list-style-none gutter-condensed mb-4">
         {{- range sort site.Home.Sections "LinkTitle" }}
-        {{- if ne .Section "site-index" }}
+        {{- if not (in (slice "site-index" "contact") .Section) }}
         {{- $n := partial "note-count.html" . }}
         <li class="col-12 col-md-6 col-lg-6 mb-3 d-flex flex-content-stretch">
           <div class="Box pinned-item-list-item d-flex p-3 width-full public source">

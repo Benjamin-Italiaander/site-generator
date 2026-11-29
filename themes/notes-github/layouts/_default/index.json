@@ -1,7 +1,14 @@
 {{- /* Copy from https://github.com/HugoBlox/hugo-blox-builder/blob/main/modules/blox-bootstrap/layouts/index.json. */ -}}
 {{- /* Generate the search index. */ -}}
 {{- $index := slice -}}
-{{- $pages := site.RegularPages | union (where site.Pages "Params.collapsed" true) -}}
+{{- /* notes-github: every page with text of its own, also folder pages with a
+       README (they were missing before); not the site index or topic pages. */ -}}
+{{- $pages := slice -}}
+{{- range site.Pages -}}
+  {{- if and .File (in (slice "page" "section" "home") .Kind) (ne .Section "site-index") (trim (string .Content) " \n\t") -}}
+    {{- $pages = $pages | append . -}}
+  {{- end -}}
+{{- end -}}
 {{- /* Add the index page of multi-page content separately since it's not in RegularPages above. */ -}}
 {{- $pages := $pages | union (where (where site.Pages "Kind" "section") "Type" "book") -}}
 {{- /* Add author pages to index so their bios can be searched. Hide empty `/authors/` node. */ -}}

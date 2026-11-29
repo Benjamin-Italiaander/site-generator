@@ -1,10 +1,11 @@
 // Copy of github-style's search.js: searches the index of the current
 // language (/index.json or /nl/index.json, from <meta name="search-index">).
+// The index is also shared with search-suggest.js (window.siteSearchData).
 (() => {
   const meta = document.querySelector('meta[name="search-index"]')
-  fetch(meta ? meta.content : '/index.json')
+  window.siteSearchData = fetch(meta ? meta.content : '/index.json')
   .then(response => response.json())
-  .then(data => {
+  window.siteSearchData.then(data => {
     const fuse = new Fuse(data, {
       keys: ['title', 'content'],
       shouldSort: true,

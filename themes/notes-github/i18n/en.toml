@@ -17,6 +17,14 @@ misc = "Other"
 otherTopics = "Other topics"
 otherGenres = "Other genres"
 
+# PDF version of a page (print layout, pdf-button)
+pdf = "PDF"
+pdfTitle = "Download this page as a PDF"
+abstract = "Abstract"
+onlineVersion = "Online version"
+# Placeholder of the search box (search-suggest.js: press / to search)
+searchHint = "Search…  ( / )"
+
 [folders]
 one = "{{ .Count }} folder"
 other = "{{ .Count }} folders"

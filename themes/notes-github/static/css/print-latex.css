@@ -1,0 +1,125 @@
+/* print-latex.css — the look of the PDF versions (print.html, see
+   layouts/_partials/print-page.html): a LaTeX "article" in Latin Modern,
+   the typeface of LaTeX. The running header (© name · date) and the page
+   numbers are added by pdf/make_pdfs.mjs.
+
+   Fonts: the official Latin Modern fonts from CTAN, converted to TrueType outlines (Chrome embeds those as real fonts)
+   (fonts/latin-modern/, GUST Font License, see GUST-FONT-LICENSE.txt). */
+
+@font-face { font-family: "Latin Modern"; font-style: normal; font-weight: normal;
+  src: url("../fonts/latin-modern/lmroman10-regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Latin Modern"; font-style: italic; font-weight: normal;
+  src: url("../fonts/latin-modern/lmroman10-italic.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Latin Modern"; font-style: normal; font-weight: bold;
+  src: url("../fonts/latin-modern/lmroman10-bold.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Latin Modern"; font-style: italic; font-weight: bold;
+  src: url("../fonts/latin-modern/lmroman10-bolditalic.ttf") format("truetype"); font-display: block; }
+/* the 17-point design, for the title (as LaTeX does at large sizes) */
+@font-face { font-family: "Latin Modern Display"; font-style: normal; font-weight: normal;
+  src: url("../fonts/latin-modern/lmroman17-regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Latin Modern Mono"; font-style: normal; font-weight: normal;
+  src: url("../fonts/latin-modern/lmmono10-regular.ttf") format("truetype"); font-display: block; }
+
+@page { size: A4; margin: 27mm 25mm 25mm 25mm; }
+
+:root {
+  --text: #111;
+  --muted: #555;
+  --rule: #222;
+  --link: #1a1a8c;
+}
+
+html { background: #fff; }
+body {
+  font-family: "Latin Modern", "Latin Modern Roman", "Noto Color Emoji", serif;
+  font-size: 11pt;
+  line-height: 1.38;
+  color: var(--text);
+  background: #fff;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  margin: 0 auto;
+  max-width: 160mm;          /* for viewing print.html on screen */
+  padding: 0 4mm;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+@media print { body { max-width: none; padding: 0; } }
+
+/* --- title block, like \maketitle -------------------------------------- */
+.titleblock { text-align: center; margin: 4mm 0 9mm; }
+.titleblock .title { font-family: "Latin Modern Display", "Latin Modern", serif; font-size: 17.3pt; font-weight: normal; line-height: 1.25; margin: 0 0 5mm; hyphens: manual; }
+.titleblock .author, .titleblock .date { font-size: 12pt; margin: 1.5mm 0; text-indent: 0; text-align: center; }
+
+/* --- abstract environment ------------------------------------------------- */
+.abstract { margin: 0 9% 8mm; font-size: 10pt; }
+.abstract h2 { font-size: 10pt; font-weight: bold; text-align: center; margin: 0 0 2mm; }
+.abstract p { margin: 0; text-indent: 1.5em; }
+
+/* --- sections --------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6 { font-weight: bold; text-align: left; hyphens: manual;
+  break-after: avoid; page-break-after: avoid; line-height: 1.25; }
+main h1 { font-size: 14.4pt; margin: 8mm 0 3mm; }
+main h2 { font-size: 14.4pt; margin: 7mm 0 3mm; }
+main h3 { font-size: 12pt;   margin: 5.5mm 0 2.5mm; }
+main h4, main h5, main h6 { font-size: 11pt; margin: 4mm 0 2mm; }
+.repeated-title { display: none; }
+/* a heading that is the first thing on a page must not leave a gap */
+main > :first-child { margin-top: 0; }
+
+/* --- paragraphs: LaTeX indents instead of skipping a line ------------------ */
+p { margin: 0 0 1.6mm; orphans: 3; widows: 3; }
+p + p { text-indent: 1.5em; }
+a { color: var(--link); text-decoration: none; }
+strong, b { font-weight: bold; }
+hr { border: 0; border-top: 0.5pt solid var(--rule); width: 30%; margin: 6mm auto; }
+
+/* --- lists ------------------------------------------------------------------ */
+ul, ol { margin: 1.5mm 0 2.5mm; padding-left: 7mm; }
+li { margin: 0.6mm 0; }
+li > p { margin: 0; text-indent: 0 !important; }
+
+/* --- quote environment ------------------------------------------------------ */
+blockquote { margin: 3mm 8mm; padding: 0; color: var(--text); font-size: 10.5pt; }
+blockquote p + p { text-indent: 0; }
+
+/* --- tables, booktabs style ------------------------------------------------- */
+table { border-collapse: collapse; margin: 4mm auto; font-size: 9.5pt; text-align: left;
+  border-top: 1.2pt solid var(--rule); border-bottom: 1.2pt solid var(--rule);
+  break-inside: auto; max-width: 100%; }
+thead th { border-bottom: 0.6pt solid var(--rule); }
+th, td { padding: 1mm 2.2mm; vertical-align: top; }
+th { font-weight: bold; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+
+/* --- code: plain verbatim, no colours --------------------------------------- */
+code, kbd, pre, samp { font-family: "Latin Modern Mono", "DejaVu Sans Mono", monospace; font-size: 8.8pt; }
+:not(pre) > code { font-size: 9.5pt; }
+pre { white-space: pre-wrap; word-break: break-word; text-align: left; margin: 3mm 0 3mm 4mm;
+  padding: 0 0 0 3mm; border-left: 0.6pt solid #999; line-height: 1.3; background: none !important; }
+pre code { font-size: inherit; }
+.highlight, .chroma { background: none !important; color: inherit !important; }
+.chroma * { color: inherit !important; font-style: normal !important; font-weight: normal !important; }
+
+/* --- figures ---------------------------------------------------------------- */
+img, video, svg, picture { max-width: 100%; height: auto; }
+p > img:only-child, p > picture:only-child img { display: block; margin: 3mm auto; max-height: 120mm; }
+img { break-inside: avoid; }
+iframe { display: none; }
+
+/* --- details (exercise answers): shown open, labelled like a proof ---------- */
+details { margin: 2mm 0 3mm; padding-left: 4mm; border-left: 0.6pt solid #bbb; }
+details > summary { list-style: none; font-style: italic; margin-bottom: 1mm; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: "."; }
+
+/* --- formulas --------------------------------------------------------------- */
+.katex { font-size: 1.07em; }
+.katex-display { margin: 2.5mm 0; overflow: visible; }
+
+/* --- colophon --------------------------------------------------------------- */
+.colophon { margin-top: 10mm; padding-top: 2mm; border-top: 0.4pt solid #999;
+  font-size: 8.5pt; color: var(--muted); text-align: left; }
+.colophon p { margin: 0; text-indent: 0; }
+.colophon a { color: var(--muted); word-break: break-all; }

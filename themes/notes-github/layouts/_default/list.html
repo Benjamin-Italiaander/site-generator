@@ -59,6 +59,7 @@
           {{- if .Params.collapsed }}{{ partial "icon.html" "file" }} {{ .Title }}{{ else }}{{ partial "icon.html" "book" }} README.md{{ end -}}
         </span>
         {{- if and .Params.collapsed (not .Date.IsZero) }}<span class="text-gray f6">{{ .Date | time.Format ":date_medium" }}</span>{{ end }}
+        <span class="ml-2">{{ partial "pdf-button.html" . }}</span>
       </div>
       <div class="Box-body px-4 px-md-5 pb-5">
         <article class="markdown-body entry-content container-lg">{{ .Content }}</article>

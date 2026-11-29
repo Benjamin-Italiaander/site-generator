@@ -59,7 +59,17 @@
 </style>
 {{ end }}
 
+{{- /* A note with `pgp_encrypt: true` gets the encrypt-to-me tool (js/pgp-encrypt.js),
+       running OpenPGP.js 6.3.0 (the official npm build, LGPL) locally in the browser. */ -}}
+{{ if .Params.pgp_encrypt }}
+<script src='{{ "js/vendor/openpgp-6.3.0.min.js" | relURL }}'
+  integrity="sha384-Z5tStPoeClmuLPd1gAwdTCU53WcAkUjBNw7mEEvrQumVuNqEl52A9Nx5IhFdKE/c" crossorigin="anonymous"></script>
+<script src='{{ "js/pgp-encrypt.js" | relURL }}'></script>
+{{ end }}
+
 {{ if .Site.Params.enableSearch }}
-<script src="https://cdn.jsdelivr.net/npm/fuse.js/dist/fuse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@7.1.0/dist/fuse.min.js"
+  integrity="sha384-P/y/5cwqUn6MDvJ9lCHJSaAi2EoH3JSeEdyaORsQMPgbpvA+NvvUqik7XH2YGBjb" crossorigin="anonymous"></script>
 <script type="application/javascript" src='{{ "js/search.js" | absURL }}'></script>
+<script type="application/javascript" src='{{ "js/search-suggest.js" | absURL }}'></script>
 {{ end }}

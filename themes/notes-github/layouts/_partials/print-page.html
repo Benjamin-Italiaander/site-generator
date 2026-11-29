@@ -1,0 +1,86 @@
+{{- /* print-page.html — the LaTeX-style print version of a page (print.html).
+
+  pdf/make_pdfs.mjs opens this file in headless Chrome and saves it as the
+  page's PDF; you can look at it yourself at <page>/print.html with
+  `hugo server`. Only pages that get a PDF (see pdf-file.html) carry the
+  pdf-* meta tags that the script looks for. */ -}}
+{{- $pdf := partial "pdf-file.html" . }}
+{{- $date := "" }}{{ if not .Date.IsZero }}{{ $date = cond (eq .Lang "en") (.Date.Format "2 January 2006") (.Date | time.Format ":date_long") }}{{ end }}
+{{- $title := .Title }}{{ if .IsHome }}{{ $title = site.Title }}{{ end }}
+<!DOCTYPE html>
+<html lang="{{ .Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ $title }}</title>
+  <meta name="robots" content="noindex">
+  {{- with $pdf }}
+  <meta name="pdf-file" content="{{ path.Base . }}">
+  <meta name="pdf-title" content="{{ $title }}">
+  <meta name="pdf-header" content="© {{ site.Params.author }}{{ with $date }} · {{ . }}{{ end }}">
+  <meta name="pdf-url" content="{{ $.Permalink }}">
+  {{- end }}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css"
+    integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ "css/print-latex.css" | relURL }}">
+</head>
+<body>
+  <header class="titleblock">
+    <h1 class="title">{{ $title }}</h1>
+    <p class="author">{{ site.Params.author }}</p>
+    {{- with $date }}<p class="date">{{ . }}</p>{{ end }}
+  </header>
+
+  {{- with .Description }}
+  <section class="abstract">
+    <h2>{{ i18n "abstract" }}</h2>
+    <p>{{ . }}</p>
+  </section>
+  {{- end }}
+
+  <main class="body">{{ .Content }}</main>
+
+  <footer class="colophon">
+    <p>© {{ site.Params.author }}{{ with $date }}, {{ . }}{{ end }}.
+       {{ i18n "onlineVersion" }}: <a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
+  </footer>
+
+  <script>
+    // Ready for printing: open every <details>, drop a heading that repeats the
+    // title, render the formulas; make_pdfs.mjs waits for window.printReady.
+    (function () {
+      document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+      var first = document.querySelector('main.body > *:not(blockquote):not(p)');
+      if (first && first.tagName === 'H1') first.classList.add('repeated-title');
+      function done() { document.fonts.ready.then(function () { window.printReady = true; }); }
+      {{- if or .Params.math site.Params.math }}
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js';
+      s.onload = function () {
+        var a = document.createElement('script');
+        a.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js';
+        a.onload = function () {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '\\[', right: '\\]', display: true},
+              {left: '$', right: '$', display: false},
+              {left: '\\(', right: '\\)', display: false}
+            ],
+            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            throwOnError: false
+          });
+          done();
+        };
+        a.onerror = done;
+        document.head.appendChild(a);
+      };
+      s.onerror = done;
+      document.head.appendChild(s);
+      {{- else }}
+      done();
+      {{- end }}
+    })();
+  </script>
+</body>
+</html>

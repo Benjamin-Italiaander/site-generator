@@ -1,0 +1,19 @@
+{{- /* pdf-file.html — the URL of this page's PDF, or "" when it has none.
+
+  A page gets a PDF (made by pdf/make_pdfs.mjs during deploy.sh) when it comes
+  from a markdown file, has text of its own (not only a list of files), and is
+  not the site index or a topic/genre page. The PDF sits next to the page and
+  is named after the last part of its URL:
+
+      /math/public_key_cryptography/01d_rsa/  ->  .../01d_rsa/01d_rsa.pdf
+      /  and  /nl/                            ->  tlnd.pdf
+
+  gen_site_index.sh uses the same rule for the PDF links in the site index. */ -}}
+{{- $url := "" }}
+{{- if and .File (in (slice "page" "section" "home") .Kind) (ne .Section "site-index") (trim (string .Content) " \n\t") }}
+  {{- $rel := strings.TrimSuffix "/" .RelPermalink }}
+  {{- $name := path.Base $rel }}
+  {{- if or (eq $rel "") (eq $rel (printf "/%s" .Lang)) }}{{ $name = "tlnd" }}{{ end }}
+  {{- $url = printf "%s%s.pdf" .RelPermalink $name }}
+{{- end }}
+{{- return $url }}

@@ -36,9 +36,20 @@ pagerSize = 20
 style = "github-dark"
 noClasses = false      # colours come from the theme's CSS (light + dark mode)
 
-# home page also gets index.json, used by the search box (github-style)
+# home page also gets index.json, used by the search box (github-style).
+# Every page also gets print.html: the LaTeX-style layout that pdf/make_pdfs.mjs
+# turns into a PDF during deploy.sh (the print.html files are removed after).
 [outputs]
-home = ["HTML", "RSS", "JSON"]
+home = ["HTML", "RSS", "JSON", "print"]
+page = ["HTML", "print"]
+section = ["HTML", "RSS", "print"]
+
+[outputFormats.print]
+  mediaType = "text/html"
+  baseName = "print"
+  isHTML = true
+  notAlternative = true
+  permalinkable = false
 
 [params]
   author = "Benjamin Italiaander"

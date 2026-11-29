@@ -84,3 +84,39 @@
 .nb-rss { color: inherit; }
 .nb-rss .octicon { fill: #f26522; vertical-align: text-bottom; margin-right: 2px; }
 .nb-rss:hover { color: var(--color-accent-fg, #0969da); }
+
+/* PDF download button (pdf-button.html) and PDF links in the site index */
+.nb-pdf-button .octicon { vertical-align: text-bottom; margin-right: 2px; fill: currentColor; }
+.nb-pdf-link { font-size: 85%; margin-left: 6px; color: var(--color-text-secondary, #57606a) !important; }
+.nb-pdf-link:hover { color: var(--color-text-link, #0969da) !important; }
+
+/* Search suggestions while typing (js/search-suggest.js) */
+.nb-suggest { position: absolute; top: calc(100% + 4px); left: 0; z-index: 100;
+  width: max(100%, 420px); max-width: calc(100vw - 24px); max-height: 70vh; overflow-y: auto;
+  background: var(--color-bg-overlay, #fff); color: var(--color-text-primary, #24292f);
+  border: 1px solid var(--color-border-overlay, #d0d7de); border-radius: 6px;
+  box-shadow: var(--color-shadow-large, 0 8px 24px rgba(140,149,159,.2)); padding: 4px 0; text-align: left; }
+.nb-suggest[hidden] { display: none; }
+.nb-suggest-item, .nb-suggest-all { display: block; padding: 7px 12px; color: inherit !important; text-decoration: none !important; }
+.nb-suggest-item + .nb-suggest-item { border-top: 1px solid var(--color-border-primary, #eaeef2); }
+.nb-suggest-title { display: block; font-weight: 600; color: var(--color-text-link, #0969da); line-height: 1.3; }
+.nb-suggest-where { display: block; font-size: 11px; color: var(--color-text-secondary, #57606a); margin-top: 1px; }
+.nb-suggest-text { display: block; font-size: 12px; color: var(--color-text-secondary, #57606a); margin-top: 2px;
+  white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nb-suggest mark { background: rgba(255, 200, 0, .35); color: inherit; padding: 0; border-radius: 2px; }
+.nb-suggest .active { background: var(--color-bg-tertiary, #f6f8fa); }
+.nb-suggest-all { font-size: 12px; color: var(--color-text-secondary, #57606a) !important;
+  border-top: 1px solid var(--color-border-primary, #eaeef2); }
+.nb-suggest-empty { padding: 8px 12px; font-size: 12px; color: var(--color-text-secondary, #57606a); }
+@media (max-width: 767px) { .nb-suggest { width: 100%; } }
+
+/* Encrypt-to-me tool on the contact page (js/pgp-encrypt.js) */
+.pgp-encrypt { border: 1px solid var(--color-border-primary, #d0d7de); border-radius: 6px; padding: 16px; margin: 16px 0; }
+.nb-pgp-text, .nb-pgp-out { width: 100%; font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 13px; }
+.nb-pgp-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.nb-pgp-status { font-weight: 600; margin-bottom: 4px; }
+.nb-pgp-ok { color: var(--color-text-success, #1a7f37); }
+.nb-pgp-bad { color: var(--color-text-danger, #cf222e); }
+.nb-pgp-key code { word-break: break-all; }
+.nb-pgp-filelist { margin-top: 8px; }
+.pgp-encrypt a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }

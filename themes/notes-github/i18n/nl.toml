@@ -17,6 +17,14 @@ misc = "Overig"
 otherTopics = "Andere onderwerpen"
 otherGenres = "Andere genres"
 
+# PDF-versie van een pagina (printopmaak, pdf-knop)
+pdf = "PDF"
+pdfTitle = "Download deze pagina als pdf"
+abstract = "Samenvatting"
+onlineVersion = "Online versie"
+# Tekst in het zoekvak (search-suggest.js: druk op / om te zoeken)
+searchHint = "Zoeken…  ( / )"
+
 [folders]
 one = "{{ .Count }} map"
 other = "{{ .Count }} mappen"

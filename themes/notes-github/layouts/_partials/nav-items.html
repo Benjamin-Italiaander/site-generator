@@ -1,10 +1,11 @@
-{{- /* Tabs: Overview, one per top-level folder of My_Notes, and Index. */ -}}
+{{- /* Tabs: Overview, one per top-level folder of My_Notes, Topics, Index,
+       and Contact (the contact/ folder) as the last tab, without a counter. */ -}}
 {{- $current := . }}
 <a class="UnderlineNav-item{{ if .IsHome }} selected{{ end }}" href="{{ site.Home.RelPermalink }}">
   {{ partial "icon.html" "book" }} {{ i18n "overview" }}
 </a>
 {{- range sort site.Home.Sections "LinkTitle" }}
-{{- if ne .Section "site-index" }}
+{{- if not (in (slice "site-index" "contact") .Section) }}
 <a class="UnderlineNav-item{{ if or (eq $current .) ($current.IsDescendant .) }} selected{{ end }}" href="{{ .RelPermalink }}">
   {{ partial "icon.html" "repo" }} {{ .LinkTitle }}
   <span class="Counter">{{ partial "note-count.html" . }}</span>
@@ -19,5 +20,10 @@
 {{- with site.GetPage "/site-index" }}
 <a class="UnderlineNav-item{{ if eq $current . }} selected{{ end }}" href="{{ .RelPermalink }}">
   {{ partial "icon.html" "list" }} {{ i18n "index" }}
+</a>
+{{- end }}
+{{- with site.GetPage "/contact" }}
+<a class="UnderlineNav-item{{ if or (eq $current .) ($current.IsDescendant .) }} selected{{ end }}" href="{{ .RelPermalink }}">
+  {{ partial "icon.html" "mail" }} {{ .LinkTitle }}
 </a>
 {{- end }}
