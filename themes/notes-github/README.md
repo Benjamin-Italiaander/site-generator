@@ -10,7 +10,7 @@ topics as pinned repositories on the home page. Use with:
 
 Every page with text of its own also gets `print.html` (output format
 `print`, layout `layouts/_partials/print-page.html` + `static/css/print-latex.css`):
-a LaTeX-style article in Latin Modern with title, author, date and abstract.
+a LaTeX-style article in Latin Modern with title and abstract.
 `deploy.sh` turns those into `<page>/<name>.pdf` with `pdf/make_pdfs.mjs`
 (headless Chrome; "© author · date" at the top of every page). Which pages
 get a PDF and what it is called: `layouts/_partials/pdf-file.html` (the PDF

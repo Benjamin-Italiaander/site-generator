@@ -27,8 +27,6 @@
 <body>
   <header class="titleblock">
     <h1 class="title">{{ $title }}</h1>
-    <p class="author">{{ site.Params.author }}</p>
-    {{- with $date }}<p class="date">{{ . }}</p>{{ end }}
   </header>
 
   {{- with .Description }}
@@ -41,8 +39,7 @@
   <main class="body">{{ .Content }}</main>
 
   <footer class="colophon">
-    <p>© {{ site.Params.author }}{{ with $date }}, {{ . }}{{ end }}.
-       {{ i18n "onlineVersion" }}: <a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
+    <p>{{ i18n "onlineVersion" }}: <a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
   </footer>
 
   <script>
