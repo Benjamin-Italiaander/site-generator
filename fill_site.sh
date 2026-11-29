@@ -353,7 +353,7 @@ while IFS= read -r -d '' d; do
     k="$(basename "$d")"; fm_set "$idx" sortKey "\"${k,,}\""   # folder lists sort by folder name
     n_collapsed=$((n_collapsed + 1))
 done < <(find "$CONTENT" -depth -type d -print0)
-echo "Merged $n_collapsed single-note folders into their folder page"
+echo "[$LANG] Merged $n_collapsed single-note folders into their folder page"
 
 # --- Folders that only contain one subfolder absorb it ------------------------
 # Linux/backup/tape/*.md  ->  Linux/backup/*.md   (chains are flattened fully)
@@ -395,7 +395,7 @@ while IFS= read -r -d '' p; do
     rmdir "$c"
     n_lifted=$((n_lifted + 1))
 done < <(find "$CONTENT" -depth -type d -print0)
-echo "Lifted $n_lifted single-subfolder folders into their parent"
+echo "[$LANG] Lifted $n_lifted single-subfolder folders into their parent"
 
 # --- Site index page ---------------------------------------------------------
 if [ -x ./gen_site_index.sh ]; then
